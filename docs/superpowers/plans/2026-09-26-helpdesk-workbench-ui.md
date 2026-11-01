@@ -18,6 +18,11 @@ or session behavior.
 
 **Spec:** `docs/superpowers/specs/2026-09-26-helpdesk-workbench-design.md`
 
+**Status reviewed 2026-10-29:** Tasks 1–5 are implemented. The automated suite
+passes with 1741 tests; Task 6 steps 4–6 (browser workflow, responsive captures,
+and final visual review) remain open. Dated verification details are in
+`docs/handoff.md`.
+
 ## Global Constraints
 
 - Preserve every current endpoint, form field name, HTMX target, ticket state
@@ -451,8 +456,9 @@ or session behavior.
   uv run pytest
   ```
 
-  Expected baseline from the current handoff: 1662 tests pass and none are
-  xfailed, plus any new assertions added by this plan.
+  Historical baseline when this plan was written: 1662 tests. Use the dated
+  results in `docs/handoff.md` for subsequent runs; do not treat the original
+  baseline as the current suite count.
 
 - [x] **Step 2: Run both lint commands and inspect exit codes**
 
@@ -472,7 +478,8 @@ or session behavior.
 
 - [ ] **Step 4: Validate the primary workflow in a real browser**
 
-  Pickup note (2026-10-14): still pending. This container had no installed
+  Status reviewed 2026-10-29: still pending. At the October 14 pickup, the
+  container had no installed
   browser, Playwright's Chromium download was rejected by the proxy with HTTP
   403, and the configured Debian repositories offered no Chromium package. See
   `docs/handoff.md` for the repeated automated checks and the exact resume point.

@@ -8,17 +8,26 @@ A single-user helpdesk simulator (`vitsc` — Virtual IT Support Center), built 
 
 Full context lives in:
 - Phase 2a plan: `docs/superpowers/plans/2026-08-14-phase-2a-depth-mechanics.md`
-  — the only one of these still in the working tree.
-- Design spec and Phase 1 plan: **deleted from the tree** in commit `dbcd2bb`,
+- Phase 2b catalog plan: `docs/superpowers/plans/2026-08-14-phase-2b-catalog.md`.
+- Workbench design and implementation checklist:
+  `docs/superpowers/specs/2026-09-26-helpdesk-workbench-design.md` and
+  `docs/superpowers/plans/2026-09-26-helpdesk-workbench-ui.md`.
+- Original simulator design spec and Phase 1 plan: **deleted from the tree** in commit `dbcd2bb`,
   recoverable with
   `git show dbcd2bb^:docs/superpowers/specs/2026-08-07-virtual-it-support-center-design.md`
   and `git show dbcd2bb^:docs/superpowers/plans/2026-08-07-phase-1-drill.md`.
-  The 2a plan still cross-references both by path, as does Task 17, which is
-  what will have to restore or rewrite the spec.
+  Historical Phase 2a references still point to these deleted files; the
+  workbench spec describes the UI rather than replacing the original simulator spec.
 - **Current state, next task, and open threads: `docs/handoff.md`** — read this
   first if you are picking the work up mid-stream.
 
-Phase 1 (Tasks 1–19) is complete: world model, `SimulatedEnvironment`, the ten-fault v1 catalog, the six player-facing tools, the persona layer (`TemplatePersona` + `LMStudioPersona`), the session layer (ticket/priority/SLA/grading/after-action), SQLite persistence (`session/store.py`), and the FastAPI + HTMX web app (`uv run python -m vitsc`). Unverified, not failing: the model-backed path has never run against a live LM Studio instance — `docs/verifying-lmstudio.md` is the manual procedure.
+Phase 1 (Tasks 1–19) is complete: world model, `SimulatedEnvironment`, the original ten-fault catalog and six tools, personas, session/grading, SQLite persistence, and the FastAPI + HTMX web app (`uv run python -m vitsc`). Later phases expanded the catalog to 32 faults and the tool roster to eight. Live LM Studio verification remains unrecorded; `docs/verifying-lmstudio.md` is the manual procedure.
+
+As of 2026-10-29, the workbench redesign's Tasks 1–5 are implemented, with
+server-side regression coverage. Task 6's real-browser workflow, responsive
+screenshots, and final visual review remain pending. See `docs/handoff.md` for
+dated verification results; do not infer browser or live-model validation from
+automated tests.
 
 Phase 2a (`docs/superpowers/plans/2026-08-14-phase-2a-depth-mechanics.md`) Tasks 1–17 have landed; see `docs/handoff.md` for exactly where work stopped and what's next. Per-task detail is in git history and the PRs — the load-bearing facts that survive are in `docs/phase-2a-notes.md`, one bullet per task — read it before changing anything a Phase 2a task introduced.
 

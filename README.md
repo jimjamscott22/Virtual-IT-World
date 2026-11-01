@@ -27,10 +27,13 @@ tickets, and an unnecessary escalation can be returned by simulated tier 2.
 
 ## Features
 
-- A FastAPI and HTMX web interface with a live ticket queue and simulated clock.
+- A FastAPI and HTMX workbench with a live ticket queue, shared shift header,
+  active-case view, command filtering, tool output, and conversation timeline.
 - Priority selection, SLA tracking, ticket chat, closure, and reviewed tier-2
   escalation.
-- A fixed eight-hour simulated shift with an end-of-shift summary at `/shift`.
+- A fixed eight-hour simulated shift (about eight real minutes with the app
+  connected) with an end-of-shift summary at `/shift`. Arrivals stop at shift
+  end; open tickets remain workable.
 - Thirty-two faults across identity, networking, printing, endpoint, and mail,
   including five multi-user incidents that open several tickets from one cause,
   and difficulty-weighted scheduling so the hard, rare faults stay rare on
@@ -84,6 +87,17 @@ Closed-ticket history is stored locally in `~/.vitsc/sessions.sqlite3`
 (`%USERPROFILE%\.vitsc\sessions.sqlite3` on Windows). The application creates
 the directory and database on first launch.
 
+To use a separate database for practice or validation:
+
+```bash
+uv run python -m vitsc --db .venv/vitsc-practice.sqlite3
+```
+
+`--db` overrides `VITSC_DB`; if neither is set, the default path above is used.
+Closed-ticket records persist, but the world, open tickets, and shift stay in
+memory. Restarting the server starts a new shift. History and shift statistics
+in the UI cover the current session; a career-to-date view is not implemented.
+
 ## Working a ticket
 
 1. Select an arriving ticket from the queue and set the priority you believe
@@ -125,6 +139,13 @@ unavailable or produces an unsafe answer, the application falls back to the
 template persona and remains playable. See
 [Verifying the model-backed persona](docs/verifying-lmstudio.md) for the full
 manual verification procedure.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `VITSC_PERSONA` | `template` | Select `lmstudio` to enable model dialogue; unknown values use templates. |
+| `VITSC_BASE_URL` | `http://localhost:1234/v1` | OpenAI-compatible model server endpoint. |
+| `VITSC_MODEL` | `local-model` | Model ID supplied to the server. |
+| `VITSC_DB` | `~/.vitsc/sessions.sqlite3` | Closed-ticket SQLite database; overridden by `--db`. |
 
 ## Development
 
@@ -188,10 +209,15 @@ architecture tests enforce this boundary.
 
 ## Documentation
 
+- [Current development handoff and verification status](docs/handoff.md)
+- [Helpdesk workbench design](docs/superpowers/specs/2026-09-26-helpdesk-workbench-design.md)
+- [Helpdesk workbench implementation and validation checklist](docs/superpowers/plans/2026-09-26-helpdesk-workbench-ui.md)
 - [Phase 2a depth-mechanics plan](docs/superpowers/plans/2026-08-14-phase-2a-depth-mechanics.md)
 - [Phase 2b catalog plan](docs/superpowers/plans/2026-08-14-phase-2b-catalog.md)
-- [Current development handoff](docs/handoff.md)
 - [LM Studio verification guide](docs/verifying-lmstudio.md)
+
+The phase plans and implementation notes retain historical task details; use
+the handoff for current status.
 
 ## License
 
@@ -199,24 +225,17 @@ Released under the [MIT License](LICENSE).
 
 ## Current state
 
-As of **September 26, 2026**, Phase 1 and Phase 2a are complete, and Phase 2b
-has taken the catalog to its target breadth. The repository contains 32
-registered faults (identity 8, networking 6, printing 6, endpoint 6, mail 6),
-11 distractors, 15 knowledge-base articles, 8 technician tools, and 1,662
-automated tests, all passing with `uv run pylint` at 10.00/10 on both `src` and
-`tests`.
+As of **October 29, 2026**, Phase 1 and Phase 2a functionality and the Phase 2b
+catalog are implemented. The catalog contains 32 registered faults (identity 8,
+networking 6, printing 6, endpoint 6, mail 6), 11 distractors, 15 knowledge-base
+articles, and 8 technician tools.
 
-The estate grew during Phase 2b's groundwork to 20 users and 10 workstations, the
-drill gained a fixed eight-hour shift (`/shift`), and the ticket scheduler now
-draws faults weighted by `difficulty` rather than by placement count, so a
-fault's rarity is a deliberate choice instead of an accident of how many targets
-it has.
+The helpdesk workbench redesign is implemented, including the queue/case layout,
+shared navigation and shift progress, command filtering, and restyled secondary
+pages. Its real-browser workflow, responsive screenshots, and final visual
+review remain pending in Task 6 of the workbench checklist. Server-side tests
+cover markup and SSE contracts; they do not establish browser behavior.
 
-Every item in Phase 2b's definition of done is met except one inherited from
-Phase 2a: the model-backed LM Studio path still requires the manual verification
-described above, because no development environment so far has had network access
-to a local model. The model-free application and test suite do not depend on it.
-
-The likely next steps, in the order they would pay off, are that verification, a
-visual styling pass now that the drill is content-complete, and a career-to-date
-progress view across sessions.
+Live LM Studio verification also remains pending. Cross-session progress is a
+future feature. See the handoff for dated automated check results and the exact
+remaining validation steps.

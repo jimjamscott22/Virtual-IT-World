@@ -1,6 +1,6 @@
 # Helpdesk workbench handoff
 
-Updated 2026-10-14 after resuming the workbench redesign from commit `e25d316`.
+Updated 2026-10-29 after comparing the documentation with the current code.
 This file records transient branch and verification state. The durable design is
 in `docs/superpowers/specs/2026-09-26-helpdesk-workbench-design.md`; the
 step-by-step checklist is in
@@ -10,14 +10,15 @@ step-by-step checklist is in
 
 | | |
 | --- | --- |
-| Branch | `work` |
+| Branch at documentation refresh | `main` |
 | Implementation commit | `e25d316` (`Refactor templates for improved structure and styling`) |
-| Automated tests | 1733 passed; one third-party Starlette deprecation warning |
-| Lint | `src` and `tests` both exit 0 at 10.00/10 |
-| Working tree at pickup | clean |
+| Latest commit at documentation refresh | `9942e18` (handoff update, following shared-header regression tests in `2c5d352`) |
+| Automated tests on October 29 | 1741 passed; one third-party Starlette deprecation warning (Python 3.12.12) |
+| Historical automated checks | October 14 handoff recorded 1733 tests passed and both lint commands exiting 0 |
+| Working tree at pickup | Pre-existing edits and conflict markers in this handoff and the workbench plan; resolved during this refresh |
 
 Tasks 1–5 of the workbench plan are implemented. Task 6's automated regression,
-lint, and whitespace checks have been repeated successfully. The remaining work
+lint, and whitespace checks were recorded at the October pickup. The remaining work
 is the real-browser workflow and responsive screenshot pass in Task 6 steps 4–6.
 
 ## What the workbench commit contains
@@ -38,7 +39,27 @@ grading, persona, or tool behavior. Preserve the endpoint names, form field
 names, HTMX targets, fault-leak boundaries, and SSE cadence called out in the
 plan.
 
-## Verification repeated at pickup
+## Verification on October 29, 2026
+
+Run in the existing Windows virtual environment:
+
+```text
+.venv\Scripts\python.exe -m pytest
+1741 passed, 1 warning in 158.07s
+```
+
+The catalog and estate counts below were checked through the live registries
+and healthy seed loader. CLI database options and relative Markdown link targets
+were checked, and `git diff --check` passed. Both lint commands retain only
+their historical result below; lint was not rerun for these documentation edits.
+Browser interaction, responsive screenshots, final visual review, and a live
+LM Studio run were not performed during this refresh.
+
+## Historical verification (October 14 pickup)
+
+These are recorded results, not fresh October 29 checks. The pre-existing
+conflict also contained a 1731-test result from another run; the committed
+handoff recorded the 1733-test result retained below.
 
 ```text
 UV_CACHE_DIR=.venv/uv-cache uv run pytest
@@ -59,14 +80,15 @@ The warning is emitted by FastAPI's vendored `TestClient` import because the
 installed Starlette version marks its `httpx` integration as deprecated; it does
 not represent a failing project test.
 
-## Browser-validation blocker in this environment
+## Pending browser validation
 
-The application starts successfully at `http://127.0.0.1:8000`, but this
-container has no browser installed. `npx playwright install chromium` was tried
+At the October 14 pickup, the application started at `http://127.0.0.1:8000`,
+but that container had no browser installed. `npx playwright install chromium` was tried
 and every browser download was rejected by the environment's proxy with HTTP
-403. Debian's configured repositories also expose no Chromium candidate.
-Consequently, no honest screenshots or claims about the live responsive pass
-were made here.
+403. Debian's configured repositories also exposed no Chromium candidate.
+Consequently, no live responsive pass was recorded. That historical environment
+blocker has not been rechecked during this documentation refresh; browser
+workflow and screenshot validation remain pending.
 
 On a browser-capable machine, resume at Task 6 step 4. Start the server against
 a temporary database so validation tickets do not land in
@@ -108,7 +130,11 @@ requested.
 
 ## Older open threads
 
-The Phase 2b catalog remains complete at 32 faults. These earlier follow-ups are
+The current registries confirm 32 faults (identity 8, network 6, printing 6,
+endpoint 6, mail 6), five faults capable of multi-user incidents, four
+escalate-correct faults, 11 distractors, 15 KB articles, and eight tools. The
+healthy estate has 20 users, 10 workstations, four servers, five printers, five
+shares, 20 mailboxes, and four distribution lists. These earlier follow-ups are
 still intentionally open:
 
 - The LM Studio persona path still needs verification on a machine running LM

@@ -1,18 +1,17 @@
 # Verifying the model-backed persona
 
-**This cannot be verified in CI, or in the sandboxed container these tasks are
-built in.** Neither has network access to a local LM Studio instance, so the
-model-backed half of the Phase 2a Definition of Done is a *human* check. Do
-not mark it green from a green pipeline: a green pipeline only proves the
-drill still works with no model at all, which is the other half.
+**Live LM Studio verification remains pending as of October 29, 2026.**
+The automated suite does not require a running model. Complete this manual
+check on a machine that can reach an LM Studio server; a green pipeline alone
+does not establish the quality of live model replies or outage behavior.
 
 Everything below runs on your own machine.
 
 ## 1. Load a model
 
-In LM Studio, load an 8–14B instruct model. Smaller than that and it starts
-narrating causes it was never told (the thing the leak filter exists to catch);
-much larger and replies get slow enough to break the pace of a ticket.
+In LM Studio, load an instruct model that fits your hardware and replies within
+the application's 30-second request timeout. Model quality and latency need to
+be checked with the actual model and machine used for the drill.
 
 Start the local server and confirm it answers:
 
@@ -27,18 +26,29 @@ looks like success if you are not watching for it.
 
 ## 2. Run the drill against it
 
-```bash
-VITSC_PERSONA=lmstudio VITSC_MODEL=<id from step 1> uv run python -m vitsc
+PowerShell:
+
+```powershell
+$env:VITSC_PERSONA = "lmstudio"
+$env:VITSC_MODEL = "<model-id from step 1>"
+uv run python -m vitsc --db .venv/vitsc-lmstudio-check.sqlite3
 ```
 
-Then open the app. Defaults if you leave them unset: `VITSC_BASE_URL` is
+Bash / POSIX shell:
+
+```bash
+VITSC_PERSONA=lmstudio VITSC_MODEL="<model-id from step 1>" uv run python -m vitsc --db .venv/vitsc-lmstudio-check.sqlite3
+```
+
+These examples use a separate database for verification records. Then open
+[the app](http://127.0.0.1:8000). Defaults if you leave them unset: `VITSC_BASE_URL` is
 `http://localhost:1234/v1`, `VITSC_MODEL` is `local-model`. An unrecognised
 `VITSC_PERSONA` falls back to the template rather than failing.
 
 ## 3. What to check
 
 Work at least one ticket in each domain — identity, network, printing,
-endpoint — because the faults differ in how much vocabulary they tempt a model
+endpoint, and mail — because the faults differ in how much vocabulary they tempt a model
 into using.
 
 **a. The opening report reads like a person.** It should sound like the
