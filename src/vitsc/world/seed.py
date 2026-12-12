@@ -56,9 +56,9 @@ def load_world(path: Path | None = None) -> World:
     stopped, no disk full. Faults are what make it interesting.
     """
     raw = yaml.safe_load(
-        path.read_text()
+        path.read_text(encoding="utf-8")
         if path
-        else files("vitsc.data").joinpath("company.yaml").read_text()
+        else files("vitsc.data").joinpath("company.yaml").read_text(encoding="utf-8")
     )
     clock = raw["clock"]
     net = raw["network"]

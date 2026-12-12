@@ -1,5 +1,6 @@
 <article class="after-action page-content">
-  <span class="eyebrow">Case review</span><h2 class="verdict {{ 'verdict-good' if grade.correct else 'verdict-bad' }}">{{ report.verdict }}</h2>
+  <button type="button" class="back-to-queue">Back to queue</button>
+  <span class="eyebrow">Case review</span><h2 id="after-action-heading" tabindex="-1" class="verdict {{ 'verdict-good' if grade.correct else 'verdict-bad' }}">{{ report.verdict }}</h2>
   <section class="status-panel"><h3>Root cause</h3><p>{{ report.root_cause }}</p></section>
   <dl class="aa-summary"><dt>SLA</dt><dd>{{ "Within SLA" if report.within_sla else "Missed SLA" }}</dd><dt>Tool calls</dt><dd>{{ report.tool_calls_made }} made, {{ report.tool_calls_minimum }} minimum</dd></dl>
   {% if report.shortest_path %}<h3>Shortest diagnostic path</h3><ol>{% for step in report.shortest_path %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}

@@ -99,3 +99,10 @@ def test_pages_load_the_shared_script(client):
     c, _ = client
     assert '<script src="/static/app.js" defer></script>' in c.get("/").text
     assert c.get("/static/app.js").status_code == 200
+
+
+def test_the_queue_heading_can_take_focus_back_from_a_closed_ticket(client):
+    # `Back to queue` from an after-action has no row to return to (the closed
+    # ticket has left the queue), so app.js falls back to this heading.
+    c, _ = client
+    assert '<h1 id="queue-heading" tabindex="-1">Ticket queue</h1>' in c.get("/").text

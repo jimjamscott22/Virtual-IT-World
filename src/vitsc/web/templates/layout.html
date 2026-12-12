@@ -9,7 +9,7 @@
 </div>
 <main class="layout">
   <section class="queue-region" aria-labelledby="queue-heading">
-    <header class="region-heading"><h1 id="queue-heading">Ticket queue</h1><span>Open work</span></header>
+    <header class="region-heading"><h1 id="queue-heading" tabindex="-1">Ticket queue</h1><span>Open work</span></header>
     <div id="queue" class="queue-pane" hx-get="/queue" hx-trigger="every 10s, refresh" hx-swap="innerHTML">
       {% include "_queue.html" %}
     </div>

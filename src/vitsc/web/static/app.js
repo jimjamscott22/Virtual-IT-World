@@ -36,21 +36,50 @@
     });
   }
   let selectedTicketId = null;
+  // The server never knows which ticket is open, and `#queue` is re-rendered
+  // every 10s and on each arrival, so the selected state is reapplied here
+  // after every swap rather than rendered into `_queue.html`.
+  function markSelectedRow() {
+    document.querySelectorAll(".ticket-row").forEach((row) => {
+      if (row.dataset.ticketId === selectedTicketId) row.setAttribute("aria-current", "true");
+      else row.removeAttribute("aria-current");
+    });
+  }
   function initializeMasterDetail() {
     document.addEventListener("click", (event) => {
       const row = event.target.closest(".ticket-row");
-      if (row) selectedTicketId = row.dataset.ticketId;
+      if (row) { selectedTicketId = row.dataset.ticketId; markSelectedRow(); }
       if (event.target.closest(".back-to-queue")) {
         document.querySelector(".layout")?.classList.remove("ticket-open");
-        document.querySelector(`.ticket-row[data-ticket-id='${selectedTicketId}']`)?.focus();
+        // A just-closed ticket has left the queue, so fall back to the region
+        // heading rather than dropping focus on <body>.
+        const selected = document.querySelector(`.ticket-row[data-ticket-id='${selectedTicketId}']`);
+        (selected || document.getElementById("queue-heading"))?.focus();
       }
     });
   }
+  // Tool output is appended oldest-first; scroll the newest result to the top
+  // of the console so the player sees what they just ran.
+  function revealNewestOutput(region) {
+    const newest = region.lastElementChild;
+    if (newest) region.scrollTop += newest.getBoundingClientRect().top - region.getBoundingClientRect().top;
+  }
   document.addEventListener("htmx:afterSwap", (event) => {
-    initializeToolPicker(event.target);
-    if (event.target.id === "detail" && event.target.querySelector(".case-workspace")) {
+    const target = event.target;
+    initializeToolPicker(target);
+    if (target.id === "queue") markSelectedRow();
+    if (target.id === "toolout") revealNewestOutput(target);
+    if (target.id === "detail" && target.querySelector(".case-workspace")) {
       document.querySelector(".layout")?.classList.add("ticket-open");
-      event.target.querySelector("#ticket-heading")?.focus();
+      target.querySelector("#ticket-heading")?.focus();
+    }
+    if (target.id === "detail" && target.querySelector(".after-action")) {
+      // Closing (or an accepted escalation) ends the ticket: show the review
+      // in place of the case and drop the closed row from the queue now,
+      // instead of leaving it clickable until the next 10s poll.
+      document.querySelector(".layout")?.classList.add("ticket-open");
+      target.querySelector("#after-action-heading")?.focus();
+      if (window.htmx) window.htmx.trigger("#queue", "refresh");
     }
   });
   document.addEventListener("DOMContentLoaded", () => { initializeToolPicker(); initializeMasterDetail(); });
