@@ -72,6 +72,17 @@ class DomainStat(BaseModel):
         return self.correct / self.total if self.total else 0.0
 
 
+class ShiftSummary(BaseModel):
+    """One run's closed tickets, counted. `session_id` is None for the rows
+    written before the column existed, which can no longer be told apart."""
+
+    session_id: str | None
+    closed: int
+    correct: int
+    within_sla: int
+    collateral: int
+
+
 class Store:
     """Closed tickets on disk, scoped to the run that wrote them.
 
@@ -82,8 +93,8 @@ class Store:
     all about one run — the simulated clock restarts at 09:00 every session, so
     no timestamp can separate them and nothing else could.
 
-    Pass `all_sessions=True` to read across runs. Nothing does yet; a
-    career-to-date view would.
+    Pass `all_sessions=True` to read across runs, as the career-to-date view
+    (`/career`) does; `shift_summaries()` always reads across runs.
     """
 
     def __init__(self, path: Path | str, session_id: str | None = None) -> None:
@@ -170,3 +181,27 @@ class Store:
             )
             for r in rows
         }
+
+    def shift_summaries(self) -> list[ShiftSummary]:
+        """Every run's totals, oldest run first.
+
+        Ordered by each run's first row, not by `closed_at`: the simulated
+        clock restarts at 09:00 every session, so a later shift routinely
+        carries earlier timestamps than the one before it. `rowid_key` is the
+        only value that only ever increases across runs. SQLite groups every
+        NULL `session_id` together, which is the one legacy summary.
+        """
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT session_id, COUNT(*) AS closed, SUM(correct) AS correct, "
+                "SUM(within_sla) AS within_sla, "
+                "SUM(collateral_count > 0) AS collateral "
+                "FROM closed_tickets GROUP BY session_id ORDER BY MIN(rowid_key)"
+            ).fetchall()
+        return [
+            ShiftSummary(
+                session_id=r["session_id"], closed=r["closed"], correct=r["correct"],
+                within_sla=r["within_sla"], collateral=r["collateral"],
+            )
+            for r in rows
+        ]

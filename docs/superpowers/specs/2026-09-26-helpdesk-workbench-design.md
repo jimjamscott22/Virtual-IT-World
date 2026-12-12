@@ -56,7 +56,7 @@ colored state also has a text label, so color is never the only signal.
 ```text
 +--------------------------------------------------------------------------+
 | Virtual IT Support Center     09:00 ------o------ 17:00     KB  History   |
-| Meridian Freight Co.                  388 min left          Shift summary  |
+| Meridian Freight Co.                  388 min left   Shift summary Career |
 +------------------+--------------------------------+-----------------------+
 | Ticket queue     | Active case                    | Technician workbench  |
 |                  |                                |                       |
@@ -90,7 +90,9 @@ own containers, and no page depends on horizontal viewport scrolling.
 ## Shared application shell
 
 - The header contains the product name, organization, shift rail, remaining
-  time, and links to Queue, Knowledge base, History, and Shift summary.
+  time, and links to Queue, Knowledge base, History, Shift summary, and Career
+  (the career-to-date view added on 2026-12-11; see
+  `2026-12-11-career-view-design.md`).
 - The current location is conveyed with `aria-current="page"` and visible
   styling.
 - The existing degraded-persona and shift-over banners remain live SSE-driven
@@ -148,7 +150,7 @@ retain speaker labels in text.
   notes.
 - Success, warning, and failure treatments always include words and do not rely
   on hue alone.
-- Shift summary and history use the same typography, navigation, status chips,
+- Shift summary, history, and career use the same typography, navigation, status chips,
   and responsive table conventions as the main workbench.
 
 ## Empty, degraded, and failure states

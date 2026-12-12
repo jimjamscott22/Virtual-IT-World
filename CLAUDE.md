@@ -163,6 +163,7 @@ This is enforced mechanically, not just by convention. The guarantees that are p
 | `HTTP_FIX` has a step for every action of a fault's canonical path, so a multi-step repair cannot be half-posted | `tests/test_end_to_end.py` |
 | Escalation is reachable only through the reviewed flow, by click *and* by crafted request | `tests/test_web_close.py` |
 | One session's closed tickets are not counted in another's shift | `tests/test_store.py` |
+| The cross-session career page renders no fault id, canonical title or stored root cause | `tests/test_web_career.py:test_career_page_never_names_a_fault` |
 
 **Gotcha:** the conformance harness constructs `SimulatedEnvironment(broken)` *after* calling `fault.apply()`, never before. Any per-machine value an `Environment` caches at `__init__` time from mutable `World` state will see the already-faulted value, not the original — this bit `machine.renew_dhcp` (fixed by giving `Machine` a separate `dhcp_reserved_ip` field that faults never touch, distinct from the mutable `ip`). When adding a fault that nulls/clears a field a resolution needs to restore, give the restorable value its own fault-immune field rather than deriving it at Environment construction.
 
