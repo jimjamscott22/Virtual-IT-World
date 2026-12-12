@@ -240,8 +240,9 @@ review remain pending in Task 6 of the workbench checklist. Server-side tests
 cover markup and SSE contracts; they do not establish browser behavior.
 
 As of **December 11, 2026**, a career-to-date view (`/career`, linked from the
-header as **Career**) reads closed tickets across every shift. Like the rest of
-the workbench, it has server-side tests and no recorded browser pass.
+header as **Career**) reads closed tickets across every shift. It has
+server-side tests; it was added after the workbench's browser pass and has not
+been checked in a browser yet.
 
 Live LM Studio verification also remains pending. See the handoff for dated automated check results and the exact
 remaining validation steps.

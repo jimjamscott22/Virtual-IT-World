@@ -208,13 +208,16 @@ shift-by-shift trend with CSS rate bars, and domain weak spots, built from
 - The escalation record was considered and left out by choice.
 - The page renders domains and counts only; `tests/test_web_career.py` proves
   no fault id, canonical title or stored root cause reaches it.
-- Verified server-side only; it joins the pending browser pass below.
+- Verified server-side only. The December 11 browser pass above predates
+  `/career`, so the page, its CSS rate bars and the five-link header at 390px
+  have not been checked in a browser. Open item 16 (no cache-busting on
+  `app.css`) applies: a returning player may need a hard reload to see the bars.
 
 Verification on December 11, 2026 (Windows, `uv run`, Python 3.12.12):
 
 ```text
 uv run pytest -q
-1758 passed (exit 0)
+1762 passed (exit 0; after merging main at e5979e6)
 
 uv run pylint src
 10.00/10 (exit 0)
