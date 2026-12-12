@@ -118,3 +118,20 @@ def test_history_page_shares_the_application_header(client):
     assert 'class="app-header"' in body
     assert "--shift-progress: 0.0%" in body
     assert '<a href="/history" aria-current="page">History</a>' in body
+
+
+def test_the_after_action_offers_a_way_back_and_a_focus_target(client):
+    """On a phone the after-action replaces the whole queue, so without its own
+    `Back to queue` the only exit was a full page load from the header; and
+    without a focusable heading, closing a ticket dropped keyboard focus on
+    <body>. Both were found in the December 2026 browser pass."""
+    c, session = client
+    ticket = session.queue.active()[0]
+    body = c.post(f"/ticket/{ticket.id}/close", data={"disposition": "resolved"}).text
+    assert 'class="back-to-queue"' in body
+    assert 'id="after-action-heading" tabindex="-1"' in body
+
+
+def test_history_page_has_its_own_document_title(client):
+    c, _ = client
+    assert "<title>History — Virtual IT Support Center</title>" in c.get("/history").text

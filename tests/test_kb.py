@@ -45,6 +45,27 @@ def test_no_orphans_in_either_direction():
     assert [f.id for f in all_faults() if not f.kb_articles] == []
 
 
+def test_articles_are_decoded_as_utf8_on_every_platform():
+    """The articles are UTF-8 (em dashes, curly apostrophes). Before 3.15,
+    `read_text()` with no encoding uses the locale's codec, which is cp1252 on
+    Windows, so every article rendered as mojibake (`â€”`) there while CI on
+    Linux stayed green. Comparing against an explicit UTF-8 decode makes the
+    loader's choice of codec visible on any platform that would get it wrong.
+    """
+    from importlib.resources import files
+
+    raw = {
+        # read_text() translates newlines; match it, since a Windows checkout
+        # may have CRLF endings.
+        entry.name: entry.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        for entry in files("vitsc.data").joinpath("kb").iterdir()
+        if entry.name.endswith(".md")
+    }
+    for a in load_articles().values():
+        assert "â€" not in a.body, f"{a.id} was decoded with the wrong codec"
+        assert any(a.body in text for text in raw.values()), f"{a.id} differs from its UTF-8 source"
+
+
 def test_articles_are_procedural():
     """Each article tells you how to check something, not what the answer is."""
     for a in load_articles().values():

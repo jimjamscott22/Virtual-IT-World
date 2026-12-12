@@ -19,8 +19,11 @@ step-by-step checklist is in
 | Working tree at pickup | Pre-existing edits and conflict markers in this handoff and the workbench plan; resolved during this refresh |
 
 Tasks 1–5 of the workbench plan are implemented. Task 6's automated regression,
-lint, and whitespace checks were recorded at the October pickup. The remaining work
-is the real-browser workflow and responsive screenshot pass in Task 6 steps 4–6.
+lint, and whitespace checks were recorded at the October pickup. The real-browser
+workflow and responsive pass (Task 6 steps 4–6) ran on December 11, 2026. Both
+workflow and layout passed. Eight of the sixteen findings were fixed the same
+day, and the rest remain open. See
+"Browser validation on December 11, 2026" below.
 
 ## What the workbench commit contains
 
@@ -39,6 +42,64 @@ The redesign deliberately does not change simulation, persistence, fault,
 grading, persona, or tool behavior. Preserve the endpoint names, form field
 names, HTMX targets, fault-leak boundaries, and SSE cadence called out in the
 plan.
+
+## Browser validation on December 11, 2026
+
+Task 6 steps 4–6 were run in the Claude desktop app's built-in browser
+(Chromium) on Windows 11, against `uv run python -m vitsc --db
+.venv/vitsc-ui.sqlite3`. The emulated viewports were 390x844, 1024x768,
+1440x900 and 2560x1440. Screenshots were inspected in the session and were
+not saved to `output/playwright/`. The automated suite was not rerun, because
+no code changed during the pass.
+
+**Passed:**
+
+- All nine workflow items in Task 6 step 4. A ticket opened by mouse and by
+  Enter, triage was set, tools were switched, diagnostics were run, the user
+  was asked a question, an escalation was bounced by tier-2, the ticket was
+  resolved with an after-action, KB, History and Shift were visited, and the
+  SSE countdown and rail kept moving throughout.
+- Review focus 1: an arrival refreshed `#queue` while a ticket was open. The
+  ticket stayed open and simulated time held at about one minute per second.
+- Review focus 2: switching tools enables only that tool's commands, and the
+  submitted `tool`, `command` and `args` names are unchanged.
+- Review focus 3: none of the 32 fault ids or canonical titles appear in the
+  queue or in any open ticket's HTML.
+- Review focus 4: no horizontal viewport overflow at any of the four sizes.
+  History tables scroll inside their own container at 390px.
+- Review focus 5: opening a ticket focuses `#ticket-heading`. At 390px,
+  `Back to queue` returns focus to the selected `.ticket-row`.
+- Review focus 6: passes trivially, because the stylesheet has no
+  transitions, animations or smooth scrolling for the reduced-motion override
+  to remove. The pane cannot emulate `prefers-reduced-motion`, so this was
+  checked by reading the CSS.
+- Layout: three columns at 1440 and 2560, queue and case with the workbench
+  below at 1024, and master/detail at 390.
+
+**Findings.** Eight were fixed on December 11 in the same commit as this
+record: 1, 4, 6, 8 (encoding only), 9, 13, 14 and 15. The fixes were rechecked
+in the browser at 390, 1210, 1440 and 2560. The suite went to 1745 passed, and
+both lint commands exit 0. Rows marked *open* still need work or a design
+decision.
+
+| # | Status | Area | Finding |
+| --- | --- | --- | --- |
+| 1 | Fixed | Queue | No selected-ticket state. `app.js` now sets `aria-current="true"` on the open ticket's row and reapplies it after every `#queue` swap; CSS gives it the raised surface and a signal-blue edge. |
+| 2 | Open | Workbench | The command filter defaults to the first command alphabetically, which is a write for `ad` (`add-member`) and `net` (`clear-proxy`). Switching tools and clicking Run changes the system before the player looks. |
+| 3 | Open | Gameplay (pre-existing) | No in-game path from a ticket to the reporter's hostname. The ticket, `ad get-user` and the persona never name it, and only `remote inspect -host` shows `AssignedTo`, which needs the hostname first. |
+| 4 | Fixed | Workbench | `#toolout` appended oldest-first and stayed at `scrollTop: 0`, hiding the newest result. After each swap, `app.js` now scrolls the newest entry to the top of the console. |
+| 5 | Open | Escalation | The escalation form has no cancel, and focus stays on the Escalate button instead of moving to the note. |
+| 6 | Fixed | After-action | After Close, focus fell to `BODY` and there was no `Back to queue`. The after-action now has one, focus moves to `#after-action-heading`, and Back falls back to `#queue-heading` because the closed row is gone. |
+| 7 | Open | After-action | Distractor notes are listed under "Knowledge base suggestions" with no label saying they were harmless pre-existing anomalies. |
+| 8 | Fixed (encoding); open (Markdown) | KB | On Windows, every KB article showed mojibake (`â€”`) because `kb/loader.py` and `world/seed.py` called `read_text()` without `encoding="utf-8"`. Both now pass it, and `test_articles_are_decoded_as_utf8_on_every_platform` failed on Windows before the fix. Articles still render as raw Markdown inside `<pre>`. |
+| 9 | Fixed | Pages | `/history` used the generic document title. It now has its own. |
+| 10 | Open | Shift (pre-existing copy) | Mid-shift, the summary headline says tickets were "left open at the end of the shift" (`session/shift.py`). |
+| 11 | Open | Header | At 390px the nav scrolls sideways, and "Shift summary" is cut off with only a thin scrollbar as a hint. |
+| 12 | Open | Triage | An untriaged ticket shows "P1", because `_ticket.html` has no "not set" option. Clicking Set priority without changing it records P1. |
+| 13 | Fixed | Queue | Closing a ticket did not refresh `#queue`, so the closed row stayed for up to the 10s poll and reopened as "Active case", where a second Close got an ignored 409. An after-action swap now triggers an immediate queue refresh. |
+| 14 | Fixed | Header | At 1440 the nav wrapped "Shift summary" onto a second line. The nav column is now `minmax(max-content,1fr)` and its links don't wrap. Checked at 1210, the narrowest three-column width. |
+| 15 | Fixed | Layout | At 2560 the left-aligned `80ch` case left about 940px empty on one side. `.case-main` and `.after-action` are now centred in their column. |
+| 16 | Open | Static assets | `/static/app.js` and `app.css` have no cache-busting. During re-verification the browser kept running the old script even after Ctrl+Shift+R, until the file was re-fetched with `cache: 'reload'`. A returning player can get stale JS after an update. `test_web_queue.py` pins the exact `<script>` tag, so a versioned URL needs that test changed too. |
 
 ## Verification on October 29, 2026
 
@@ -81,7 +142,7 @@ The warning is emitted by FastAPI's vendored `TestClient` import because the
 installed Starlette version marks its `httpx` integration as deprecated; it does
 not represent a failing project test.
 
-## Pending browser validation
+## Browser validation setup (historical blocker, resolved December 11)
 
 At the October 14 pickup, the application started at `http://127.0.0.1:8000`,
 but that container had no browser installed. `npx playwright install chromium` was tried
