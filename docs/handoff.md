@@ -1,6 +1,7 @@
 # Helpdesk workbench handoff
 
-Updated 2026-10-29 after comparing the documentation with the current code.
+Updated 2026-12-11 for the career-to-date view; otherwise as refreshed on
+2026-10-29 after comparing the documentation with the current code.
 This file records transient branch and verification state. The durable design is
 in `docs/superpowers/specs/2026-09-26-helpdesk-workbench-design.md`; the
 step-by-step checklist is in
@@ -128,6 +129,43 @@ requested.
 6. Reduced-motion emulation removes nonessential transitions and smooth
    scrolling.
 
+## Career-to-date view (December 11, 2026)
+
+`/career` (header link **Career**) closes the old "no career-to-date view"
+thread. Design: `docs/superpowers/specs/2026-12-11-career-view-design.md`; plan:
+`docs/superpowers/plans/2026-12-11-career-view.md`. It shows career totals, a
+shift-by-shift trend with CSS rate bars, and domain weak spots, built from
+`Store.shift_summaries()` and `domain_stats(all_sessions=True)` by
+`session/career.py:build_career_report()`.
+
+- Shifts are numbered by first-row order (`MIN(rowid_key)`), never by
+  `closed_at`, because the simulated clock restarts at 09:00 every session.
+- Rows with a NULL `session_id` (written before that column existed) appear as
+  one "Before shift tracking" line: counted in totals, not in shifts worked.
+- Tickets left open at the end of a past shift are never stored, so the page
+  cannot count them; that would need a `shifts` table, which was ruled out.
+- The escalation record was considered and left out by choice.
+- The page renders domains and counts only; `tests/test_web_career.py` proves
+  no fault id, canonical title or stored root cause reaches it.
+- Verified server-side only; it joins the pending browser pass below.
+
+Verification on December 11, 2026 (Windows, `uv run`, Python 3.12.12):
+
+```text
+uv run pytest -q
+1758 passed (exit 0)
+
+uv run pylint src
+10.00/10 (exit 0)
+
+uv run pylint tests \
+  --disable=redefined-outer-name,unused-variable,protected-access,use-implicit-booleaness-not-comparison
+10.00/10 (exit 0)
+```
+
+The tests lint first exited 16 at a 10.00/10 rating, on mixed line endings in
+`tests/test_store.py`: the exit-code-not-score rule in `CLAUDE.md` caught it.
+
 ## Older open threads
 
 The current registries confirm 32 faults (identity 8, network 6, printing 6,
@@ -142,8 +180,5 @@ still intentionally open:
 - The deleted original design spec has not been restored. Its last version is
   recoverable with
   `git show dbcd2bb^:docs/superpowers/specs/2026-08-07-virtual-it-support-center-design.md`.
-- Cross-session history is available through `Store.history()` and
-  `domain_stats()` with `all_sessions=True`, but no career-to-date view consumes
-  it yet.
 - The overlapping `is_present()` predicates documented in repository history
   remain deliberate; do not introduce a fault-id branch to disambiguate them.
