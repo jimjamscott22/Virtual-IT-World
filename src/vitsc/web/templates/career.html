@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Career — Virtual IT Support Center{% endblock %}
+{% block body %}
+{% include "_app_header.html" %}
+<main class="career-page page-content"><span class="eyebrow">Performance record</span><h1>Career to date</h1>
+  {% if report.closed == 0 %}
+  <p class="empty-state">Closed tickets from every shift will appear here once the first one is closed.</p>
+  {% else %}
+  <section class="career-totals">
+    <dl class="shift-summary">
+      <dt>Shifts worked</dt><dd>{{ report.shifts_worked }}</dd>
+      <dt>Tickets closed</dt><dd>{{ report.closed }}</dd>
+      <dt>Correct</dt><dd>{{ report.correct }} ({{ "%.0f"|format(report.accuracy * 100) }}%)</dd>
+      <dt>Within SLA</dt><dd>{{ report.within_sla }} ({{ "%.0f"|format(report.sla_rate * 100) }}%)</dd>
+      <dt>Caused collateral damage</dt><dd>{{ report.collateral }}</dd>
+    </dl>
+  </section>
+
+  <section class="career-shifts">
+    <h2>Shift by shift</h2>
+    <div class="data-table-wrap"><table>
+      <thead><tr><th>Shift</th><th>Closed</th><th>Accuracy</th><th>Within SLA</th><th>Collateral</th></tr></thead>
+      <tbody>
+        {% for line in report.shifts %}
+        {% set acc = "%.0f"|format(line.accuracy * 100) %}
+        {% set sla = "%.0f"|format(line.sla_rate * 100) %}
+        <tr class="career-shift">
+          <td>{{ line.label }}{% if line.current %} <span class="incident-chip">this shift</span>{% endif %}</td>
+          <td>{{ line.closed }}</td>
+          <td><span class="rate-bar" style="--pct: {{ acc }}%" aria-hidden="true"></span>{{ acc }}%</td>
+          <td><span class="rate-bar" style="--pct: {{ sla }}%" aria-hidden="true"></span>{{ sla }}%</td>
+          <td>{{ line.collateral }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="career-domains">
+    <h2>Domain weak spots</h2>
+    <div class="data-table-wrap"><table>
+      <thead><tr><th>Domain</th><th>Closed</th><th>Correct</th><th>Accuracy</th></tr></thead>
+      <tbody>
+        {% for stat in report.weak_spots %}
+        <tr>
+          <td>{{ stat.domain }}</td>
+          <td>{{ stat.total }}</td>
+          <td>{{ stat.correct }}</td>
+          <td>{{ "%.0f"|format(stat.accuracy * 100) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

@@ -15,6 +15,7 @@ def create_app(session: AppSession) -> FastAPI:
     app.state.session = session
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
+    from vitsc.web.routes import career as career_routes
     from vitsc.web.routes import chat as chat_routes
     from vitsc.web.routes import close as close_routes
     from vitsc.web.routes import escalate as escalate_routes
@@ -31,4 +32,5 @@ def create_app(session: AppSession) -> FastAPI:
     app.include_router(event_routes.router)
     app.include_router(kb_routes.router)
     app.include_router(shift_routes.router)
+    app.include_router(career_routes.router)
     return app
