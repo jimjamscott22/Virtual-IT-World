@@ -197,3 +197,56 @@ def test_main_honours_vitsc_db_env_and_cli_flag(monkeypatch, tmp_path):
     assert env_path.exists()
     assert recorded["host"] == "127.0.0.1"
     assert recorded["port"] == 8000
+
+
+# --- per-session summaries (the career view's source) -------------------------
+
+
+def insert_row(path, session_id, *, domain="identity", fault_id="ad.account_locked",
+               correct=True, within_sla=True, collateral=0,
+               closed_at="2026-08-07T09:30:00"):
+    """One closed row written directly, so correctness, SLA and collateral can be
+    set exactly rather than produced by working a real ticket."""
+    with sqlite3.connect(path) as conn:
+        conn.execute(
+            """INSERT INTO closed_tickets (
+                ticket_id, fault_id, domain, placement_key, disposition, correct,
+                within_sla, elapsed_minutes, tool_calls_made, tool_calls_min,
+                collateral_count, root_cause, verdict, closed_at, cascade_id,
+                session_id
+            ) VALUES (1, ?, ?, 'jdoe', 'resolved', ?, ?, 10, 3, 2, ?, 'cause',
+                      'verdict', ?, NULL, ?)""",
+            (fault_id, domain, int(correct), int(within_sla), collateral,
+             closed_at, session_id),
+        )
+
+
+def test_shift_summaries_is_empty_for_an_empty_store(store):
+    assert store.shift_summaries() == []
+
+
+def test_shift_summaries_group_and_count_by_session(store):
+    insert_row(store.path, "a")
+    insert_row(store.path, "a", correct=False, within_sla=False, collateral=2)
+    insert_row(store.path, "b")
+    assert [
+        (s.session_id, s.closed, s.correct, s.within_sla, s.collateral)
+        for s in store.shift_summaries()
+    ] == [("a", 2, 1, 1, 1), ("b", 1, 1, 1, 0)]
+
+
+def test_shift_summaries_follow_row_order_not_the_simulated_clock(store):
+    """Every session's clock restarts at 09:00, so a later shift can carry an
+    earlier `closed_at` than the one before it. Only row order is monotonic."""
+    insert_row(store.path, "old", closed_at="2026-08-07T16:00:00")
+    insert_row(store.path, "new", closed_at="2026-08-07T09:05:00")
+    assert [s.session_id for s in store.shift_summaries()] == ["old", "new"]
+
+
+def test_legacy_rows_form_one_summary_with_no_session(store):
+    insert_row(store.path, None)
+    insert_row(store.path, "a")
+    insert_row(store.path, None)
+    legacy = [s for s in store.shift_summaries() if s.session_id is None]
+    assert len(legacy) == 1
+    assert legacy[0].closed == 2
