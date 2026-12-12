@@ -18,10 +18,11 @@ or session behavior.
 
 **Spec:** `docs/superpowers/specs/2026-09-26-helpdesk-workbench-design.md`
 
-**Status reviewed 2026-10-29:** Tasks 1–5 are implemented. The automated suite
-passes with 1741 tests; Task 6 steps 4–6 (browser workflow, responsive captures,
-and final visual review) remain open. Dated verification details are in
-`docs/handoff.md`.
+**Status reviewed 2026-12-11:** Tasks 1–6 are done. The automated suite passed
+with 1741 tests on 2026-10-29. The browser workflow, responsive pass and spec
+self-review ran on 2026-12-11 and raised sixteen findings. Eight were fixed the
+same day, and the suite went to 1745 passed. Dated details and
+the findings table are in `docs/handoff.md`.
 
 ## Global Constraints
 
@@ -476,13 +477,12 @@ and final visual review) remain open. Dated verification details are in
   Run `git diff --check` and `git status --short`. Classify the pre-existing
   `.playwright-cli/` and `output/` paths separately from implementation files.
 
-- [ ] **Step 4: Validate the primary workflow in a real browser**
+- [x] **Step 4: Validate the primary workflow in a real browser**
 
-  Status reviewed 2026-10-29: still pending. At the October 14 pickup, the
-  container had no installed
-  browser, Playwright's Chromium download was rejected by the proxy with HTTP
-  403, and the configured Debian repositories offered no Chromium package. See
-  `docs/handoff.md` for the repeated automated checks and the exact resume point.
+  Done 2026-12-11 in the Claude desktop app's built-in browser on Windows. All
+  nine items below passed, and the findings are listed in `docs/handoff.md`
+  under "Browser validation on December 11, 2026". The earlier blocker was
+  environmental: the October container had no browser.
 
   Start the app with a workspace-local temporary SQLite database (for example
   `$env:VITSC_DB = ".venv/vitsc-ui.sqlite3"; uv run python -m vitsc` in
@@ -499,14 +499,23 @@ and final visual review) remain open. Dated verification details are in
   8. Visit KB, History, and Shift summary.
   9. Confirm queue refresh and SSE countdowns continue during the workflow.
 
-- [ ] **Step 5: Capture and inspect responsive screenshots**
+- [x] **Step 5: Capture and inspect responsive screenshots**
+
+  Done 2026-12-11. All four sizes were inspected, with no viewport overflow.
+  Screenshots were not saved to disk. Header wrapping at 1440 and dead space
+  at 2560 (findings 14 and 15) were fixed the same day.
 
   Capture queue, open-ticket, tool-output, after-action, and secondary-page
   states at 390x844, 1024x768, 1440x900, and 2560x1440. Confirm no horizontal
   viewport overflow, clipped controls, unreadable line lengths, or loss of
   keyboard focus. Check reduced-motion emulation once.
 
-- [ ] **Step 6: Self-review against the approved spec**
+- [x] **Step 6: Self-review against the approved spec**
+
+  Done 2026-12-11. The review found two unmet spec requirements: the
+  selected-ticket treatment (finding 1) and deliberate use of ultrawide space
+  (finding 15). Both were fixed the same day. Nothing decorative was removed,
+  because the UI has no motion or ornament.
 
   Compare the implementation to every section of
   `docs/superpowers/specs/2026-09-26-helpdesk-workbench-design.md`. Remove one

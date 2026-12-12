@@ -50,6 +50,9 @@ tickets, and an unnecessary escalation can be returned by simulated tier 2.
   persona for more natural conversations.
 - Per-ticket grading, cascade-aware duplicate-fix detection, after-action
   reports, a local knowledge base, and SQLite history for closed tickets.
+- A career-to-date view at `/career` that reads every shift in the database:
+  totals, a shift-by-shift accuracy and SLA trend, and the domains you get
+  wrong most often.
 - A stable lab environment containing 20 users, 10 workstations, 4 servers,
   5 printers, 5 department shares, 20 mailboxes, and 4 distribution lists.
 - Automated conformance checks proving that registered faults are diagnosable,
@@ -236,6 +239,10 @@ pages. Its real-browser workflow, responsive screenshots, and final visual
 review remain pending in Task 6 of the workbench checklist. Server-side tests
 cover markup and SSE contracts; they do not establish browser behavior.
 
-Live LM Studio verification also remains pending. Cross-session progress is a
-future feature. See the handoff for dated automated check results and the exact
+As of **December 11, 2026**, a career-to-date view (`/career`, linked from the
+header as **Career**) reads closed tickets across every shift. It has
+server-side tests; it was added after the workbench's browser pass and has not
+been checked in a browser yet.
+
+Live LM Studio verification also remains pending. See the handoff for dated automated check results and the exact
 remaining validation steps.

@@ -30,7 +30,9 @@ def load_articles() -> dict[str, Article]:
     articles = {}
     for entry in files("vitsc.data").joinpath("kb").iterdir():
         if entry.name.endswith(".md"):
-            article = _parse(entry.read_text())
+            # Explicit: before Python 3.15 the default is the locale codec
+            # (cp1252 on Windows), which turns every em dash into mojibake.
+            article = _parse(entry.read_text(encoding="utf-8"))
             articles[article.id] = article
     return articles
 
