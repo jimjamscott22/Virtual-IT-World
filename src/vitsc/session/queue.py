@@ -267,6 +267,7 @@ class SessionQueue:
         tickets: list[Ticket] = []
         for sam in sampled:
             user = self.env.world.org.users[sam]
+            workstation = self.env.world.machine_for(sam)
             # Each sibling gets its own card and its own persona-spoken report
             # text — three tickets describing one outage in three voices.
             card = card_for(user, self.rng)
@@ -276,6 +277,8 @@ class SessionQueue:
                 fault_id=fault.id,
                 placement=placement,
                 persona=card,
+                reporter_sam=sam,
+                reporter_workstation=workstation.hostname if workstation else None,
                 symptoms=symptoms,
                 # Bound the same way `persona_for` binds an open ticket; the
                 # fault is already in hand here, so no registry round-trip.

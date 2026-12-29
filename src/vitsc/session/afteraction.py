@@ -33,15 +33,12 @@ class AfterAction(BaseModel):
     # rendered by `session/tier2.py`, never persona or model output — but it
     # reaches the template autoescaped anyway, unlike `kb_suggestions`.
     tier2_note: str = ""
-    # HTML fragments (article links, plain-text distractor notes) built here
-    # from trusted local content only — never from persona/user text — which
-    # is what makes rendering them `| safe` in the template acceptable.
+    # Link fragments come from bundled article metadata.
     kb_suggestions: list[str] = Field(default_factory=list)
+    preexisting_anomalies: list[str] = Field(default_factory=list)
 
 
-def _kb_suggestions(
-    ticket: Ticket, fault: Fault, distractors: list[tuple[str, Placement]]
-) -> list[str]:
+def _kb_suggestions(ticket: Ticket, fault: Fault) -> list[str]:
     read_ids = {
         call.args.get("id")
         for call in ticket.tool_calls
@@ -55,8 +52,6 @@ def _kb_suggestions(
         link = f'<a href="/kb/{article.id}">{article.title}</a>'
         status = "already read" if article_id in read_ids else "would have helped"
         lines.append(f"{link} — {status}.")
-    for distractor_id, _ in distractors:
-        lines.append(get_distractor(distractor_id).note)
     return lines
 
 
@@ -135,5 +130,8 @@ def build_after_action(
         tier2_note=next(
             (turn.text for turn in reversed(ticket.chat) if turn.speaker == "tier2"), ""
         ),
-        kb_suggestions=_kb_suggestions(ticket, fault, distractors or []),
+        kb_suggestions=_kb_suggestions(ticket, fault),
+        preexisting_anomalies=[
+            get_distractor(distractor_id).note for distractor_id, _ in (distractors or [])
+        ],
     )

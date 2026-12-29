@@ -18,6 +18,7 @@ def test_the_escalation_form_asks_for_a_note(client):
     ticket = session.queue.open_one()
     body = c.get(f"/ticket/{ticket.id}/escalate").text
     assert 'name="note"' in body
+    assert '<button type="button" data-cancel-escalation>Cancel</button>' in body
 
 
 def test_a_bounced_escalation_returns_the_ticket_to_the_queue(client):

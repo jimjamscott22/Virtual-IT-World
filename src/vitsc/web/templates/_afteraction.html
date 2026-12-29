@@ -8,6 +8,12 @@
   {% if report.collateral %}<div class="status-panel status-panel--danger"><h3>Collateral damage</h3><ul>{% for item in report.collateral %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
   {% if report.touched_before_asking %}<p class="status-panel status-panel--warning">You made changes before asking the user any questions.</p>{% endif %}
   {% if report.kb_suggestions %}<h3>Knowledge base suggestions</h3><ul>{% for line in report.kb_suggestions %}<li>{{ line | safe }}</li>{% endfor %}</ul>{% endif %}
+  {% if report.preexisting_anomalies %}
+  <section>
+    <h3>Harmless pre-existing anomalies</h3>
+    <ul>{% for note in report.preexisting_anomalies %}<li>{{ note }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
   {% if report.cascade_note %}<p class="status-panel">{{ report.cascade_note }}</p>{% endif %}
   {% if report.tier2 == "accepted" %}<p class="status-panel status-panel--success">This was escalated, and tier-2 accepted it.</p>{% elif report.tier2 == "bounced" %}<p class="status-panel status-panel--warning">This was escalated, and tier-2 returned it before closure.</p>{% endif %}
   {% if report.tier2_note %}<blockquote class="tier2-note">{{ report.tier2_note }}</blockquote>{% endif %}

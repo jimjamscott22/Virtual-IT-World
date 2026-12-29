@@ -156,6 +156,7 @@ def test_a_clean_shift_is_named_as_one():
     report = build_shift_report(recs, {}, unresolved=0)
     assert report.accuracy == 1.0 and report.sla_rate == 1.0
     assert "clean shift" in report.verdict
+    assert "3 closed, 2 still open" in build_shift_report(recs, {}, unresolved=2).verdict
 
 
 def test_domain_stats_come_through_sorted():

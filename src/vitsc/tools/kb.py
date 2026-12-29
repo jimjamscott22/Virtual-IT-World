@@ -16,6 +16,7 @@ NO_HITS = "No matching articles."
 
 class KnowledgeBase:
     name = "kb"
+    default_command = "read"
 
     def commands(self) -> list[str]:
         return ["read", "search"]

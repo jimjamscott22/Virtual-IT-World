@@ -113,7 +113,9 @@ def test_client_retries_once_then_deflects():
 def test_client_accepts_a_clean_retry():
     stub = StubClient(["it says locked", "it just won't let me in"])
     persona = LMStudioPersona(client=stub, model="local", leak_terms=["locked"])
+    persona.degraded = True
     assert persona.reply(CARD, SYMPTOMS, [], "what happens?") == "it just won't let me in"
+    assert persona.degraded is False
 
 
 def test_a_clean_first_reply_costs_only_one_call():
@@ -145,6 +147,20 @@ def test_unreachable_model_falls_back_to_template():
     report = persona.initial_report(CARD, SYMPTOMS)
     assert SYMPTOMS.opening in report
     assert persona.degraded is True
+
+
+def test_live_reply_after_fallback_clears_the_shared_degraded_flag():
+    live_reply = "I got the same message a minute ago."
+    client = StubClient([None, live_reply])
+    persona = LMStudioPersona(client=client, model="local", leak_terms=[])
+
+    offline = persona.for_fault(["locked"])
+    assert offline.reply(CARD, SYMPTOMS, [], "when did it start?") == SYMPTOMS.onset
+    assert persona.degraded is True
+
+    recovered = persona.for_fault(["locked"])
+    assert recovered.reply(CARD, SYMPTOMS, [], "what happened?") == live_reply
+    assert persona.degraded is False
 
 
 def test_model_dying_on_the_retry_also_falls_back():

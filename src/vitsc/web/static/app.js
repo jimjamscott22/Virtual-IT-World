@@ -23,13 +23,18 @@
       const commandPicker = form && form.querySelector("[data-command-picker]");
       if (!commandPicker) return;
       const filter = () => {
-        let first = null;
+        const selected = commandPicker.selectedOptions[0];
+        const defaultCommand = toolPicker.selectedOptions[0].dataset.defaultCommand;
+        let defaultIndex = 0;
         Array.from(commandPicker.options).forEach((option) => {
+          if (option.value === "") return;
           const matches = option.dataset.tool === toolPicker.value;
-          option.hidden = !matches; option.disabled = !matches;
-          if (matches && !first) first = option;
+          option.hidden = !matches;
+          option.disabled = !matches;
+          if (matches && option.value === defaultCommand) defaultIndex = option.index;
         });
-        if (!commandPicker.selectedOptions[0] || commandPicker.selectedOptions[0].disabled) commandPicker.value = first ? first.value : "";
+        commandPicker.selectedIndex = selected?.dataset.tool === toolPicker.value
+          ? selected.index : defaultIndex;
       };
       if (!toolPicker.dataset.filterReady) { toolPicker.addEventListener("change", filter); toolPicker.dataset.filterReady = "true"; }
       filter();
@@ -49,6 +54,13 @@
     document.addEventListener("click", (event) => {
       const row = event.target.closest(".ticket-row");
       if (row) { selectedTicketId = row.dataset.ticketId; markSelectedRow(); }
+      const escalation = event.target.closest("[data-cancel-escalation]")?.closest("#escalate-form");
+      if (escalation) {
+        escalation.replaceChildren();
+        const trigger = document.getElementById("escalate-button");
+        trigger?.setAttribute("aria-expanded", "false");
+        trigger?.focus();
+      }
       if (event.target.closest(".back-to-queue")) {
         document.querySelector(".layout")?.classList.remove("ticket-open");
         // A just-closed ticket has left the queue, so fall back to the region
@@ -69,6 +81,10 @@
     initializeToolPicker(target);
     if (target.id === "queue") markSelectedRow();
     if (target.id === "toolout") revealNewestOutput(target);
+    if (target.id === "escalate-form") {
+      document.getElementById("escalate-button")?.setAttribute("aria-expanded", "true");
+      target.querySelector("#note")?.focus();
+    }
     if (target.id === "detail" && target.querySelector(".case-workspace")) {
       document.querySelector(".layout")?.classList.add("ticket-open");
       target.querySelector("#ticket-heading")?.focus();

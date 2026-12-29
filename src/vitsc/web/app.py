@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -7,13 +8,18 @@ from fastapi.templating import Jinja2Templates
 from vitsc.web.deps import AppSession
 
 HERE = Path(__file__).parent
+STATIC = HERE / "static"
 templates = Jinja2Templates(directory=HERE / "templates")
+templates.env.globals["asset_versions"] = {
+    name: sha256((STATIC / name).read_bytes()).hexdigest()[:12]
+    for name in ("app.css", "app.js", "htmx.min.js")
+}
 
 
 def create_app(session: AppSession) -> FastAPI:
     app = FastAPI(title="Virtual IT Support Center")
     app.state.session = session
-    app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     from vitsc.web.routes import career as career_routes
     from vitsc.web.routes import chat as chat_routes

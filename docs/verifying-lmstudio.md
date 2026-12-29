@@ -1,9 +1,9 @@
 # Verifying the model-backed persona
 
-**Live LM Studio verification remains pending as of October 29, 2026.**
-The automated suite does not require a running model. Complete this manual
-check on a machine that can reach an LM Studio server; a green pipeline alone
-does not establish the quality of live model replies or outage behavior.
+**Live verification completed on December 28, 2026** with LFM2.5-1.2B Instruct
+on Linux. The check covered a sample ticket in each of the five domains and
+the outage and recovery flow in Chrome. Use this procedure to verify a different
+model or machine.
 
 Everything below runs on your own machine.
 
@@ -76,9 +76,9 @@ between a chatty model and a spoiled ticket.
 **c. Killing the model mid-session degrades, and does not break.** With a
 ticket open, stop the server in LM Studio, then ask the user another question.
 Expect: a scripted reply instead of an error, the queue still ticking, and the
-amber banner appearing at the top of the page *without a reload* — it is
-driven from the SSE stream for exactly this reason. Restart the model and keep
-playing; the next question tries it again.
+amber banner appearing at the top of the page through the SSE stream. Restart
+the model and ask another question in the same ticket. A successful model
+reply clears the banner on the next SSE update.
 
 A wedged (rather than stopped) server is the nastier case: requests time out
 after `REQUEST_TIMEOUT_SECONDS` (30s, in `persona/client.py`) and then fall

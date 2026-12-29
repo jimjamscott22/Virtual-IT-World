@@ -1,10 +1,12 @@
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
+from markdown_it import MarkdownIt
 
 from vitsc.kb.loader import get_article, load_articles, search_articles
 from vitsc.web.context import shell_context
 
 router = APIRouter()
+markdown = MarkdownIt("js-default")
 
 
 @router.get("/kb", response_class=HTMLResponse)
@@ -25,5 +27,5 @@ def kb_article(request: Request, article_id: str):
         raise HTTPException(status_code=404, detail="No such article")
     return templates.TemplateResponse(
         request, "_kb.html",
-        shell_context(request, query="", articles=[], article=article),
+        shell_context(request, article=article, article_html=markdown.render(article.body)),
     )

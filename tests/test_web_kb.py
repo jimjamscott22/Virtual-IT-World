@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from vitsc.kb.models import Article
 from vitsc.web.app import create_app
 from vitsc.web.deps import AppSession
 
@@ -35,7 +36,20 @@ def test_kb_article_page_renders_the_body(client):
     c, _ = client
     body = c.get("/kb/general-triage-first-questions").text
     assert "Before you touch anything" in body
-    assert "## Check" in body
+    assert "<h2>Check</h2>" in body
+    assert "<ol>" in body
+
+
+def test_kb_formats_code_and_escapes_embedded_markup(client, monkeypatch):
+    c, _ = client
+    article = Article(
+        id="example", title="Example", domain="general", keywords=[],
+        body="Run `ipconfig`.\n\n<em>Literal markup</em>\n",
+    )
+    monkeypatch.setattr("vitsc.web.routes.kb.get_article", lambda article_id: article)
+    body = c.get("/kb/example").text
+    assert "<code>ipconfig</code>" in body
+    assert "&lt;em&gt;Literal markup&lt;/em&gt;" in body
 
 
 def test_unknown_article_404s(client):
