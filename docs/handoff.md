@@ -1,7 +1,6 @@
 # Helpdesk workbench handoff
 
-Updated 2026-12-11 for the career-to-date view; otherwise as refreshed on
-2026-10-29 after comparing the documentation with the current code.
+Updated 2026-12-28 for the workbench follow-ups and Career browser check.
 This file records transient branch and verification state. The durable design is
 in `docs/superpowers/specs/2026-09-26-helpdesk-workbench-design.md`; the
 step-by-step checklist is in
@@ -21,9 +20,9 @@ step-by-step checklist is in
 Tasks 1–5 of the workbench plan are implemented. Task 6's automated regression,
 lint, and whitespace checks were recorded at the October pickup. The real-browser
 workflow and responsive pass (Task 6 steps 4–6) ran on December 11, 2026. Both
-workflow and layout passed. Eight of the sixteen findings were fixed the same
-day, and the rest remain open. See
-"Browser validation on December 11, 2026" below.
+workflow and layout passed. Eight findings were addressed that day, including
+the encoding part of finding 8. The December 28 follow-up addressed the nine
+remaining items listed below.
 
 ## What the workbench commit contains
 
@@ -79,27 +78,50 @@ no code changed during the pass.
 **Findings.** Eight were fixed on December 11 in the same commit as this
 record: 1, 4, 6, 8 (encoding only), 9, 13, 14 and 15. The fixes were rechecked
 in the browser at 390, 1210, 1440 and 2560. The suite went to 1745 passed, and
-both lint commands exit 0. Rows marked *open* still need work or a design
-decision.
+both lint commands exited 0. Rows marked *Fixed Dec 28* were addressed in the
+follow-up.
 
 | # | Status | Area | Finding |
 | --- | --- | --- | --- |
 | 1 | Fixed | Queue | No selected-ticket state. `app.js` now sets `aria-current="true"` on the open ticket's row and reapplies it after every `#queue` swap; CSS gives it the raised surface and a signal-blue edge. |
-| 2 | Open | Workbench | The command filter defaults to the first command alphabetically, which is a write for `ad` (`add-member`) and `net` (`clear-proxy`). Switching tools and clicking Run changes the system before the player looks. |
-| 3 | Open | Gameplay (pre-existing) | No in-game path from a ticket to the reporter's hostname. The ticket, `ad get-user` and the persona never name it, and only `remote inspect -host` shows `AssignedTo`, which needs the hostname first. |
+| 2 | Fixed Dec 28 | Workbench | Each tool defaults to a read command. AD starts with `get-user` and Network with `ipconfig`. |
+| 3 | Fixed Dec 28 | Gameplay | The requester block shows the reporter's username and assigned workstation from the simulated inventory. |
 | 4 | Fixed | Workbench | `#toolout` appended oldest-first and stayed at `scrollTop: 0`, hiding the newest result. After each swap, `app.js` now scrolls the newest entry to the top of the console. |
-| 5 | Open | Escalation | The escalation form has no cancel, and focus stays on the Escalate button instead of moving to the note. |
+| 5 | Fixed Dec 28 | Escalation | Opening the form focuses the note. Cancel closes the form and returns focus to Escalate. |
 | 6 | Fixed | After-action | After Close, focus fell to `BODY` and there was no `Back to queue`. The after-action now has one, focus moves to `#after-action-heading`, and Back falls back to `#queue-heading` because the closed row is gone. |
-| 7 | Open | After-action | Distractor notes are listed under "Knowledge base suggestions" with no label saying they were harmless pre-existing anomalies. |
-| 8 | Fixed (encoding); open (Markdown) | KB | On Windows, every KB article showed mojibake (`â€”`) because `kb/loader.py` and `world/seed.py` called `read_text()` without `encoding="utf-8"`. Both now pass it, and `test_articles_are_decoded_as_utf8_on_every_platform` failed on Windows before the fix. Articles still render as raw Markdown inside `<pre>`. |
+| 7 | Fixed Dec 28 | After-action | The report labels distractor notes as harmless pre-existing anomalies. |
+| 8 | Fixed Dec 11 and Dec 28 | KB | The loaders read articles and seed data as UTF-8. Article pages render Markdown with raw HTML escaped. |
 | 9 | Fixed | Pages | `/history` used the generic document title. It now has its own. |
-| 10 | Open | Shift (pre-existing copy) | Mid-shift, the summary headline says tickets were "left open at the end of the shift" (`session/shift.py`). |
-| 11 | Open | Header | At 390px the nav scrolls sideways, and "Shift summary" is cut off with only a thin scrollbar as a hint. |
-| 12 | Open | Triage | An untriaged ticket shows "P1", because `_ticket.html` has no "not set" option. Clicking Set priority without changing it records P1. |
+| 10 | Fixed Dec 28 | Shift | The summary counts tickets as still open whenever the technician views it. |
+| 11 | Fixed Dec 28 | Header | The navigation links wrap at narrow widths so all five are visible at 390px. |
+| 12 | Fixed Dec 28 | Triage | Untriaged tickets show an explicit placeholder. The form requires a priority before it submits. |
 | 13 | Fixed | Queue | Closing a ticket did not refresh `#queue`, so the closed row stayed for up to the 10s poll and reopened as "Active case", where a second Close got an ignored 409. An after-action swap now triggers an immediate queue refresh. |
 | 14 | Fixed | Header | At 1440 the nav wrapped "Shift summary" onto a second line. The nav column is now `minmax(max-content,1fr)` and its links don't wrap. Checked at 1210, the narrowest three-column width. |
 | 15 | Fixed | Layout | At 2560 the left-aligned `80ch` case left about 940px empty on one side. `.case-main` and `.after-action` are now centred in their column. |
-| 16 | Open | Static assets | `/static/app.js` and `app.css` have no cache-busting. During re-verification the browser kept running the old script even after Ctrl+Shift+R, until the file was re-fetched with `cache: 'reload'`. A returning player can get stale JS after an update. `test_web_queue.py` pins the exact `<script>` tag, so a versioned URL needs that test changed too. |
+| 16 | Fixed Dec 28 | Static assets | Shared stylesheet and script URLs use versions derived from their file contents. |
+
+## Browser follow-up on December 28, 2026
+
+Chrome on Linux exercised the fixes against a temporary SQLite database. At
+390px, AD started on `get-user` and Network ran `ipconfig` against the hostname
+shown in the requester block. Untriaged could not submit, and an explicitly
+chosen P2 persisted. Opening escalation focused the note. Cancel restored focus
+to Escalate. Closing the ticket showed a labeled list of pre-existing anomalies.
+The Knowledge Base rendered headings, lists, and code. The mid-shift summary
+described tickets as still open.
+
+Career showed two shifts with different SLA rates at 390px and 1440px. All five
+header links fit, and the shift table scrolled within its own container at
+390px. Screenshots were captured to a temporary directory and inspected.
+
+LM Studio also passed a live check with LFM2.5-1.2B Instruct. One ticket in
+each domain received a model-generated opening and answered a question about
+the cause without naming it. Stopping the local endpoint produced a scripted
+reply and showed the banner in Chrome. After restart, live replies resumed and
+the banner cleared in the same open case while the shift timer continued.
+
+The full suite passed with 1,767 tests on Python 3.12.13 and one Starlette
+test-client deprecation warning. Both lint commands exited 0.
 
 ## Verification on October 29, 2026
 
@@ -208,10 +230,8 @@ shift-by-shift trend with CSS rate bars, and domain weak spots, built from
 - The escalation record was considered and left out by choice.
 - The page renders domains and counts only; `tests/test_web_career.py` proves
   no fault id, canonical title or stored root cause reaches it.
-- Verified server-side only. The December 11 browser pass above predates
-  `/career`, so the page, its CSS rate bars and the five-link header at 390px
-  have not been checked in a browser. Open item 16 (no cache-busting on
-  `app.css`) applies: a returning player may need a hard reload to see the bars.
+- The December 28 browser follow-up verified the two-shift view, CSS rate bars,
+  and five-link header at 390px and 1440px.
 
 Verification on December 11, 2026 (Windows, `uv run`, Python 3.12.12):
 
@@ -239,8 +259,6 @@ healthy estate has 20 users, 10 workstations, four servers, five printers, five
 shares, 20 mailboxes, and four distribution lists. These earlier follow-ups are
 still intentionally open:
 
-- The LM Studio persona path still needs verification on a machine running LM
-  Studio; use `docs/verifying-lmstudio.md`.
 - The deleted original design spec has not been restored. Its last version is
   recoverable with
   `git show dbcd2bb^:docs/superpowers/specs/2026-08-07-virtual-it-support-center-design.md`.

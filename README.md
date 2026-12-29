@@ -97,9 +97,9 @@ uv run python -m vitsc --db .venv/vitsc-practice.sqlite3
 ```
 
 `--db` overrides `VITSC_DB`; if neither is set, the default path above is used.
-Closed-ticket records persist, but the world, open tickets, and shift stay in
-memory. Restarting the server starts a new shift. History and shift statistics
-in the UI cover the current session; a career-to-date view is not implemented.
+Closed-ticket records persist. Restarting the server starts a new shift with a
+fresh world and queue. History and Shift summary cover the current session.
+Career shows closed tickets across all shifts.
 
 ## Working a ticket
 
@@ -233,16 +233,7 @@ catalog are implemented. The catalog contains 32 registered faults (identity 8,
 networking 6, printing 6, endpoint 6, mail 6), 11 distractors, 15 knowledge-base
 articles, and 8 technician tools.
 
-The helpdesk workbench redesign is implemented, including the queue/case layout,
-shared navigation and shift progress, command filtering, and restyled secondary
-pages. Its real-browser workflow, responsive screenshots, and final visual
-review remain pending in Task 6 of the workbench checklist. Server-side tests
-cover markup and SSE contracts; they do not establish browser behavior.
-
-As of **December 11, 2026**, a career-to-date view (`/career`, linked from the
-header as **Career**) reads closed tickets across every shift. It has
-server-side tests; it was added after the workbench's browser pass and has not
-been checked in a browser yet.
-
-Live LM Studio verification also remains pending. See the handoff for dated automated check results and the exact
-remaining validation steps.
+The workbench workflow passed real-browser validation on **December 11,
+2026**. The **December 28, 2026** follow-up checked workbench fixes and the
+Career page in Chrome at 390px and 1440px. See the handoff for the verification
+record.

@@ -22,9 +22,15 @@ def parse_args(raw: str) -> dict[str, str]:
 def tool_pane(request: Request, ticket_id: int):
     from vitsc.web.app import templates
     ticket = _ticket_or_404(request, ticket_id)
+    tools = all_tools()
     return templates.TemplateResponse(
         request, "_tools.html",
-        {"ticket": ticket, "tools": all_tools(), "calls": ticket.tool_calls},
+        {
+            "ticket": ticket,
+            "tools": tools,
+            "default_commands": {tool.name: getattr(tool, "default_command", "") for tool in tools},
+            "calls": ticket.tool_calls,
+        },
     )
 
 

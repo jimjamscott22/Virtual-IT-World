@@ -1,9 +1,11 @@
 from datetime import timedelta
+from hashlib import sha256
 
 import pytest
 from fastapi.testclient import TestClient
 from markupsafe import escape
 
+from vitsc.faults.registry import get_fault
 from vitsc.web.app import create_app
 from vitsc.web.deps import AppSession
 
@@ -57,21 +59,44 @@ def test_ticket_detail_404s_for_unknown_id(client):
 def test_setting_priority_records_user_triage(client):
     c, session = client
     ticket = session.queue.active()[0]
-    c.post(f"/ticket/{ticket.id}/priority", data={"priority": "3"})
+    response = c.post(f"/ticket/{ticket.id}/priority", data={"priority": "3"})
     assert session.queue.get(ticket.id).user_priority.value == 3
+    assert '<option value="3" selected>P3</option>' in response.text
+
+
+def test_triage_requires_a_deliberate_choice(client):
+    c, session = client
+    ticket = session.queue.active()[0]
+    response = c.get(f"/ticket/{ticket.id}")
+    assert '<select name="priority" id="priority" required>' in response.text
+    assert '<option value="" disabled selected>Untriaged</option>' in response.text
+    assert c.post(f"/ticket/{ticket.id}/priority", data={"priority": ""}).status_code == 422
+    assert ticket.user_priority is None
+
+
+@pytest.mark.parametrize("sam,workstation", [("m.alvarez", "MER-WS-001"), ("r.gallagher", None)])
+def test_ticket_shows_the_reporters_asset_inventory(client, sam, workstation):
+    c, session = client
+    fault = get_fault("mail.mailbox_full")
+    placement = next(at for at in fault.placements(session.env.world) if at.key == sam)
+    ticket = session.queue.open_for(fault, placement)[0]
+    body = c.get(f"/ticket/{ticket.id}").text
+    assert f"Username <code>{sam}</code>" in body
+    expected = (
+        f"Assigned workstation <code>{workstation}</code>"
+        if workstation else "No assigned workstation"
+    )
+    assert expected in body
 
 
 def test_no_template_leaks_the_canonical_title(client):
     c, session = client
-    from vitsc.faults.registry import get_fault
     ticket = session.queue.active()[0]
     title = get_fault(ticket.fault_id).canonical_title
     assert title not in c.get(f"/ticket/{ticket.id}").text
 
 
 def test_cascade_siblings_are_visibly_related_in_the_queue(tmp_path):
-    from vitsc.faults.registry import get_fault
-
     session = AppSession.build(db_path=tmp_path / "cascade.sqlite3", seed=1)
     session.queue.open_cascade(get_fault("print.server_spooler_stopped"))
     c = TestClient(create_app(session))
@@ -95,10 +120,15 @@ def test_index_renders_the_initial_shift_progress(client):
     assert "--shift-progress: 25.0%" in c.get("/").text
 
 
-def test_pages_load_the_shared_script(client):
+def test_pages_load_versioned_assets(client):
     c, _ = client
-    assert '<script src="/static/app.js" defer></script>' in c.get("/").text
-    assert c.get("/static/app.js").status_code == 200
+    body = c.get("/").text
+    for name in ("app.css", "app.js", "htmx.min.js"):
+        path = f"/static/{name}"
+        contents = c.get(path).content
+        versioned = f"{path}?v={sha256(contents).hexdigest()[:12]}"
+        assert f'"{versioned}"' in body
+        assert c.get(versioned).status_code == 200
 
 
 def test_the_queue_heading_can_take_focus_back_from_a_closed_ticket(client):

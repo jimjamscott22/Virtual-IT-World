@@ -435,7 +435,8 @@ def test_after_action_names_a_seeded_distractor():
     grade = grade_ticket(ticket, fault, env, baseline)
     distractors = [("service.wsearch_stopped", PlacementModel(kind="machine", key="MER-WS-001"))]
     report = build_after_action(ticket, fault, grade, env.world, distractors=distractors)
-    assert any("Windows Search" in line for line in report.kb_suggestions)
+    assert any("Windows Search" in line for line in report.preexisting_anomalies)
+    assert not any("Windows Search" in line for line in report.kb_suggestions)
 
 
 def test_every_fault_produces_a_report_with_a_bound_shortest_path():

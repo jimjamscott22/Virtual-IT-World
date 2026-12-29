@@ -360,8 +360,9 @@ def test_a_seeded_distractor_does_not_block_any_ticket(tmp_path):
         f"a distractor was blamed on the technician: {record.verdict}"
     )
     # Every seeded distractor is accounted for in the report.
+    assert "Harmless pre-existing anomalies" in body
     for distractor_id, _ in session.queue.distractors:
-        assert get_distractor(distractor_id).note in body
+        assert str(escape(get_distractor(distractor_id).note)) in body
 
 
 def test_deleting_a_mailbox_to_clear_a_quota_ticket_is_caught(tmp_path):

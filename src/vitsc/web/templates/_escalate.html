@@ -1,3 +1,7 @@
 <form class="escalate-form status-panel" hx-post="/ticket/{{ ticket.id }}/escalate" hx-target="#detail" hx-swap="innerHTML">
-  <h4>Escalate for tier-2 review</h4><label for="note">What did you find, and where?</label><p class="supporting-copy">Include the evidence you gathered and the tool or screen where you found it.</p><textarea name="note" id="note" placeholder="I checked… and found…"></textarea><button type="submit">Send to tier-2</button>
+  <h4>Escalate for tier-2 review</h4><label for="note">What did you find, and where?</label><p class="supporting-copy">Include the evidence you gathered and the tool or screen where you found it.</p><textarea name="note" id="note" placeholder="I checked… and found…"></textarea>
+  <div class="escalate-actions">
+    <button type="submit">Send to tier-2</button>
+    <button type="button" data-cancel-escalation>Cancel</button>
+  </div>
 </form>

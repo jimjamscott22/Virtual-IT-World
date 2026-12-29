@@ -8,9 +8,9 @@ _REMOTE_TARGETED = {"ping", "nslookup"}
 class NetworkTools(DispatchTool):
     name = "net"
     READS = {
+        "ipconfig": "net.ipconfig",
         "ping": "net.ping",
         "nslookup": "net.nslookup",
-        "ipconfig": "net.ipconfig",
         "get-proxy": "net.proxy",
     }
     WRITES = {

@@ -188,6 +188,7 @@ class LMStudioPersona:
 
         clean = scrub(first, self._leak_terms)
         if clean is not None:
+            self.degraded = False
             return clean
 
         messages.extend(
@@ -201,6 +202,7 @@ class LMStudioPersona:
         except Exception:  # pylint: disable=broad-exception-caught
             self.degraded = True
             return fallback()
+        self.degraded = False
         return scrub(second, self._leak_terms) or DEFLECTION
 
     def _complete(self, messages) -> str:

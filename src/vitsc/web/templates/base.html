@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Virtual IT Support Center{% endblock %}</title>
-  <link rel="stylesheet" href="/static/app.css">
-  <script src="/static/htmx.min.js"></script>
-  <script src="/static/app.js" defer></script>
+  <link rel="stylesheet" href="/static/app.css?v={{ asset_versions['app.css'] }}">
+  <script src="/static/htmx.min.js?v={{ asset_versions['htmx.min.js'] }}"></script>
+  <script src="/static/app.js?v={{ asset_versions['app.js'] }}" defer></script>
 </head>
 <body>{% block body %}{% endblock %}</body>
 </html>

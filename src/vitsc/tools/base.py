@@ -70,6 +70,11 @@ class DispatchTool:
     def commands(self) -> list[str]:
         return sorted([*self.READS, *self.WRITES])
 
+    @property
+    def default_command(self) -> str:
+        """The first declared read is the tool's starting diagnostic."""
+        return next(iter(self.READS), "")
+
     def target_param(self, command: str) -> str:
         """The argument `command` reads its target from.
 

@@ -18,6 +18,9 @@ def test_tool_pane_lists_every_tool(client):
     body = c.get(f"/ticket/{ticket.id}/tools").text
     for name in ("ad", "net", "remote", "events", "print", "ps", "kb", "mail"):
         assert f'value="{name}"' in body
+    assert 'value="ad" data-default-command="get-user"' in body
+    assert 'value="net" data-default-command="ipconfig"' in body
+    assert 'value="get-user" data-tool="ad" selected' in body
 
 
 def test_running_a_tool_renders_its_output(client):

@@ -68,6 +68,8 @@ class Ticket(BaseModel):
     fault_id: str
     placement: Placement
     persona: PersonaCard
+    reporter_sam: str = ""
+    reporter_workstation: str | None = None
     symptoms: UserSymptoms
     report_text: str
     system_priority: Priority

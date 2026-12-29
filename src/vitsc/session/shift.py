@@ -91,8 +91,8 @@ def shift_verdict(report: "ShiftReport") -> str:
         )
     if report.unresolved:
         return (
-            f"{report.closed} closed, {report.unresolved} left open at the end "
-            "of the shift. Someone is still waiting on those."
+            f"{report.closed} closed, {report.unresolved} still open. "
+            "Someone is still waiting on those."
         )
     if report.accuracy == 1.0 and report.sla_rate == 1.0:
         return f"A clean shift: {report.closed} closed, all correct, all inside SLA."
