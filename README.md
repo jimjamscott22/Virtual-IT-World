@@ -14,6 +14,13 @@ receive an after-action report on each ticket.
 The project is hosted at
 [github.com/jimjamscott22/Virtual-IT-World](https://github.com/jimjamscott22/Virtual-IT-World).
 
+## Demo
+
+Watch a technician ask Maria about her sign-in problem, verify and clear an
+account lockout in the simulated AD console, then review the result.
+
+![Ticket walkthrough showing Maria's account changing from locked to unlocked and the case marked resolved within SLA](docs/media/demo.gif)
+
 ## Why it works like a real troubleshooting drill
 
 Faults mutate the simulated company environment; the tools only read and
