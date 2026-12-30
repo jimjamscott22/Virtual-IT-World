@@ -12,7 +12,7 @@ STATIC = HERE / "static"
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals["asset_versions"] = {
     name: sha256((STATIC / name).read_bytes()).hexdigest()[:12]
-    for name in ("app.css", "app.js", "htmx.min.js")
+    for name in ("app.css", "app.js", "htmx.min.js", "favicon.png")
 }
 
 
