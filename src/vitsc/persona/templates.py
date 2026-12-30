@@ -26,7 +26,12 @@ def _quoted_error(error_text: str) -> str:
     """
     if error_text.lower().startswith(("it says", "there's a message", "it just says")):
         return error_text
-    return f'It says "{error_text}".'
+    punctuation = "" if error_text.endswith((".", "?", "!")) else "."
+    return f'It says "{error_text}"{punctuation}'
+
+
+def screen_message(symptoms: UserSymptoms) -> str:
+    return _quoted_error(symptoms.error_text) if symptoms.error_text else NO_ERROR
 
 
 class TemplatePersona:
@@ -65,5 +70,5 @@ class TemplatePersona:
         if any(w in q for w in SCOPE_WORDS):
             return symptoms.scope
         if any(w in q for w in ERROR_WORDS):
-            return _quoted_error(symptoms.error_text) if symptoms.error_text else NO_ERROR
+            return screen_message(symptoms)
         return DEFLECTION

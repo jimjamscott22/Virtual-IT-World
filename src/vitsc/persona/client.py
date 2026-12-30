@@ -17,8 +17,8 @@ from functools import lru_cache
 
 from vitsc.faults.base import UserSymptoms
 from vitsc.persona.models import ChatTurn, PersonaCard
-from vitsc.persona.prompts import build_system_prompt
-from vitsc.persona.templates import DEFLECTION, TemplatePersona
+from vitsc.persona.prompts import build_opening_prompt, build_system_prompt
+from vitsc.persona.templates import DEFLECTION, TemplatePersona, screen_message
 
 DEFAULT_BASE_URL = "http://localhost:1234/v1"
 
@@ -38,10 +38,25 @@ TRANSPORT_RETRIES = 0
 # returned `content == ""` with `finish_reason == "length"`. The system prompt
 # is what keeps replies short; this only has to leave room to get to one.
 MAX_REPLY_TOKENS = 512
+RECENT_CHAT_TURNS = 12
+
+EXACT_SCREEN_REQUEST = re.compile(
+    r"\bwhat\s+(?:exactly\s+)?(?:did|does)\s+"
+    r"(?:the\s+)?(?:screen|(?:error\s+)?message)\s+say\b"
+    r"|^\s*(?:can you\s+|please\s+)?(?:quote|repeat|copy)\s+(?:the\s+)?"
+    r"(?:exact\s+)?(?:error|message)\b"
+    r"|\bexact\s+(?:error message|screen message)\b",
+    re.IGNORECASE,
+)
+DIAGNOSIS_REQUEST = re.compile(
+    r"\b(?:tell me|give me|what(?: is|'s| was))\s+(?:the\s+)?"
+    r"(?:technical\s+)?(?:root\s+)?cause\b|^\s*what caused\b",
+    re.IGNORECASE,
+)
 
 RETRY_NUDGE = (
-    "That reply used a technical term you would not know. Say the same thing "
-    "again in plain words, without naming any cause."
+    "Answer as the person reporting the issue. Use only your observations. "
+    "If asked for a cause or fix, say you don't know."
 )
 
 
@@ -144,10 +159,9 @@ class LMStudioPersona:
 
     def initial_report(self, card: PersonaCard, symptoms: UserSymptoms) -> str:
         return self._ask(
-            card,
-            symptoms,
+            build_opening_prompt(card, symptoms),
             [],
-            "Write your first message to the helpdesk describing the problem.",
+            "Write your first message in your own words. Describe the problem you noticed.",
             lambda: self._fallback.initial_report(card, symptoms),
         )
 
@@ -158,17 +172,22 @@ class LMStudioPersona:
         history: list[ChatTurn],
         question: str,
     ) -> str:
+        if EXACT_SCREEN_REQUEST.search(question):
+            return screen_message(symptoms)
+        if DIAGNOSIS_REQUEST.search(question):
+            return DEFLECTION
         return self._ask(
-            card,
-            symptoms,
+            build_system_prompt(card, symptoms),
             history,
             question,
             lambda: self._fallback.reply(card, symptoms, history, question),
         )
 
-    def _ask(self, card, symptoms, history, user_text, fallback) -> str:
-        messages = [{"role": "system", "content": build_system_prompt(card, symptoms)}]
-        for turn in history:
+    def _ask(self, system_prompt, history, user_text, fallback) -> str:
+        messages = [{"role": "system", "content": system_prompt}]
+        # Tier-2 notes are visible to the technician and aren't reporter dialogue.
+        conversation = [turn for turn in history if turn.speaker != "tier2"]
+        for turn in conversation[-RECENT_CHAT_TURNS:]:
             messages.append(
                 {
                     # The technician is the *user* of the model; the persona is
@@ -191,14 +210,10 @@ class LMStudioPersona:
             self.degraded = False
             return clean
 
-        messages.extend(
-            [
-                {"role": "assistant", "content": first},
-                {"role": "user", "content": RETRY_NUDGE},
-            ]
-        )
+        # A rejected answer can prime the retry to repeat its diagnosis.
+        retry_request = {"role": "user", "content": f"{user_text}\n\n{RETRY_NUDGE}"}
         try:
-            second = self._complete(messages)
+            second = self._complete([*messages[:-1], retry_request])
         except Exception:  # pylint: disable=broad-exception-caught
             self.degraded = True
             return fallback()
@@ -209,7 +224,7 @@ class LMStudioPersona:
         response = self._client.chat.completions.create(
             model=self._model,
             messages=messages,
-            temperature=0.7,
+            temperature=0.4,
             max_tokens=MAX_REPLY_TOKENS,
         )
         text = (response.choices[0].message.content or "").strip()

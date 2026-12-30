@@ -123,12 +123,20 @@ def test_index_renders_the_initial_shift_progress(client):
 def test_pages_load_versioned_assets(client):
     c, _ = client
     body = c.get("/").text
-    for name in ("app.css", "app.js", "htmx.min.js"):
+    for name in ("app.css", "app.js", "htmx.min.js", "favicon.png"):
         path = f"/static/{name}"
         contents = c.get(path).content
         versioned = f"{path}?v={sha256(contents).hexdigest()[:12]}"
         assert f'"{versioned}"' in body
         assert c.get(versioned).status_code == 200
+
+
+def test_index_links_to_a_png_favicon(client):
+    c, _ = client
+    assert '<link rel="icon" type="image/png" sizes="32x32"' in c.get("/").text
+    icon = c.get("/static/favicon.png")
+    assert icon.headers["content-type"] == "image/png"
+    assert icon.content.startswith(b"\x89PNG\r\n\x1a\n")
 
 
 def test_the_queue_heading_can_take_focus_back_from_a_closed_ticket(client):

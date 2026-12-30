@@ -5,6 +5,14 @@ on Linux. The check covered a sample ticket in each of the five domains and
 the outage and recovery flow in Chrome. Use this procedure to verify a different
 model or machine.
 
+On December 30, 2026, the updated persona was checked against the same model
+through the application's HTTP chat route. Five sample tickets covered all
+five domains. Each returned the authored screen message (or confirmed its
+absence) on request and deflected a direct request for the root cause. Stopping
+and restarting LM Studio changed the degradation payload as expected on the
+same ticket. Generated descriptions still occasionally changed details, such
+as shortening an outage from a minute to a second.
+
 Everything below runs on your own machine.
 
 ## 1. Load a model
@@ -19,8 +27,8 @@ Start the local server and confirm it answers:
 curl http://localhost:1234/v1/models
 ```
 
-You want a JSON body listing the loaded model. Note its `id` — that string is
-what `VITSC_MODEL` wants. Connection refused here means the server is not
+Find the entry for the model you loaded and use its `id` as `VITSC_MODEL`.
+Connection refused here means the server is not
 running; everything below will silently fall back to scripted replies, which
 looks like success if you are not watching for it.
 
@@ -74,11 +82,13 @@ forbidden word hands it the answer — so layer 3 is the only thing standing
 between a chatty model and a spoiled ticket.
 
 **c. Killing the model mid-session degrades, and does not break.** With a
-ticket open, stop the server in LM Studio, then ask the user another question.
+ticket open, stop the server in LM Studio, then ask when the problem started.
 Expect: a scripted reply instead of an error, the queue still ticking, and the
 amber banner appearing at the top of the page through the SSE stream. Restart
-the model and ask another question in the same ticket. A successful model
-reply clears the banner on the next SSE update.
+the model and ask who else is affected in the same ticket. A successful model
+reply clears the banner on the next SSE update. Explicit screen-message
+requests and direct root-cause questions can be answered without a model call,
+so they leave the banner in its previous state.
 
 A wedged (rather than stopped) server is the nastier case: requests time out
 after `REQUEST_TIMEOUT_SECONDS` (30s, in `persona/client.py`) and then fall
