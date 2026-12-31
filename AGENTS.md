@@ -21,13 +21,19 @@ Full context lives in:
 - **Current state, next task, and open threads: `docs/handoff.md`** — read this
   first if you are picking the work up mid-stream.
 
-Phase 1 (Tasks 1–19) is complete: world model, `SimulatedEnvironment`, the original ten-fault catalog and six tools, personas, session/grading, SQLite persistence, and the FastAPI + HTMX web app (`uv run python -m vitsc`). Later phases expanded the catalog to 32 faults and the tool roster to eight. Live LM Studio verification remains unrecorded; `docs/verifying-lmstudio.md` is the manual procedure.
+Phase 1 (Tasks 1–19) is complete: world model, `SimulatedEnvironment`, the original ten-fault catalog and six tools, personas, session/grading, SQLite persistence, and the FastAPI + HTMX web app (`uv run python -m vitsc`). Later phases expanded the catalog to 32 faults and the tool roster to eight.
 
-As of 2026-10-29, the workbench redesign's Tasks 1–5 are implemented, with
-server-side regression coverage. Task 6's real-browser workflow, responsive
-screenshots, and final visual review remain pending. See `docs/handoff.md` for
-dated verification results; do not infer browser or live-model validation from
-automated tests.
+The workbench redesign's Tasks 1–6 are complete. The December 11, 2026 browser
+pass covered the primary ticket workflow, responsive layouts, and visual review.
+The December 28 follow-up verified the workbench fixes and Career in Chrome at
+390px and 1440px. See [the handoff](docs/handoff.md#browser-follow-up-on-december-28-2026)
+for the verification record.
+
+Live LM Studio verification was completed on December 28, 2026 with LFM2.5-1.2B
+Instruct on Linux. It covered one sample ticket per domain and confirmed that the
+fallback banner appeared during an outage and cleared after live replies resumed
+in the same open ticket. See [the LM Studio guide](docs/verifying-lmstudio.md) to
+repeat the check with another model or machine.
 
 Phase 2a (`docs/superpowers/plans/2026-08-14-phase-2a-depth-mechanics.md`) Tasks 1–17 have landed; see `docs/handoff.md` for exactly where work stopped and what's next. Per-task detail is in git history and the PRs — the load-bearing facts that survive here:
 
@@ -52,10 +58,9 @@ Phase 2a (`docs/superpowers/plans/2026-08-14-phase-2a-depth-mechanics.md`) Tasks
 
 **Phase 2b's catalog has landed.** Eighteen new faults took the catalog from
 thirteen to **thirty-two** (a nineteenth, `ad.cached_credentials_expired`, landed
-on `main` in parallel — see the collision note below), and every item in the 2b
-plan's Definition of Done is met except the two LM Studio checks, which need a
-machine with LM Studio running and cannot honestly be ticked from a sandbox. What
-the shape is now:
+on `main` in parallel — see the collision note below). The automated conformance
+harness covers all 32 faults. The December 28 live LM Studio check sampled one
+ticket in each of the five domains. The current catalog:
 
 | | Count | Notes |
 | --- | --- | --- |
